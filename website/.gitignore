@@ -10,6 +10,8 @@
 
 /package-lock.json
 
+/releases.json
+
 # Misc
 .DS_Store
 .env.local
