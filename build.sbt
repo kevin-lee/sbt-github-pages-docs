@@ -1,5 +1,10 @@
 import ProjectInfo.*
 
+import extras.scala.io.syntax.color._
+
+lazy val docsWriteReleases =
+  taskKey[Unit]("Write the GitHub releases of the code repo to website/releases.json for the Release Notes page.")
+
 ThisBuild / organization := props.Org
 ThisBuild / scalaVersion := props.ProjectScalaVersion
 ThisBuild / developers   := List(
@@ -33,6 +38,24 @@ lazy val root = (project in file("."))
     /* Docs { */
     docusaurDir      := (ThisBuild / baseDirectory).value / "website",
     docusaurBuildDir := docusaurDir.value / "build",
+
+    docsWriteReleases := {
+      implicit val logger: Logger = streams.value.log
+      val websiteDir = docusaurDir.value
+      val envVarCi   = sys.env.get("CI")
+      val ciResult   = s"The env var ${"CI".blue} is ${envVarCi.fold("not found".red)(ci => s"set to ${ci.green}")}"
+      envVarCi match {
+        case Some("true") =>
+          logger.info(s">> ${ciResult.yellow} so ${"run".green} `${"writeReleases".blue}`.")
+          docsTools.writeReleases(websiteDir)
+        case Some(_) | None =>
+          logger.info(
+            s">> ${ciResult.yellow} so it will ${"not run".red} `${"writeReleases".cyan}`, and it writes ${"empty release data".cyan} (${"no release".yellow})."
+          )
+          docsTools.writeNoReleases(websiteDir)
+      }
+    },
+    docusaurBuild := docusaurBuild.dependsOn(docsWriteReleases).value,
     /* } Docs */
 
   )

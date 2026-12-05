@@ -1,4 +1,6 @@
 import {themes as prismThemes} from 'prism-react-renderer';
+import type * as Preset from '@docusaurus/preset-classic';
+import releaseNotesPlugin from './plugins/release-notes';
 
 const algoliaConfig = require('./algolia.config.json');
 const googleAnalyticsConfig = require('./google-analytics.config.json');
@@ -6,7 +8,7 @@ const googleAnalyticsConfig = require('./google-analytics.config.json');
 const lightCodeTheme = prismThemes.nightOwlLight;
 const darkCodeTheme = prismThemes.nightOwl;
 
-const isEmptyObject = (obj) => Object.keys(obj).length === 0;
+const isEmptyObject = (obj: object) => Object.keys(obj).length === 0;
 
 const isSearchable = !isEmptyObject(algoliaConfig);
 const hasGoogleAnalytics = !isEmptyObject(googleAnalyticsConfig);
@@ -20,6 +22,9 @@ const websiteConfig = {
   favicon: 'img/favicon.png',
   organizationName: 'Kevin-Lee', // Usually your GitHub org/user name.
   projectName: 'sbt-github-pages', // Usually your repo name.
+  plugins: [
+    [releaseNotesPlugin, { repoUrl: 'https://github.com/kevin-lee/sbt-github-pages' }],
+  ],
   themeConfig: {
     prism: {
       theme: lightCodeTheme,
@@ -37,6 +42,11 @@ const websiteConfig = {
           to: 'docs/',
           activeBasePath: 'docs',
           label: 'Docs',
+          position: 'right',
+        },
+        {
+          to: '/release-notes',
+          label: 'Release Notes',
           position: 'right',
         },
         {
@@ -59,6 +69,10 @@ const websiteConfig = {
             {
               label: 'Config',
               to: 'docs/config/',
+            },
+            {
+              label: 'Release Notes',
+              to: '/release-notes',
             },
           ],
         },
@@ -95,7 +109,7 @@ const websiteConfig = {
 };
 
 if (isSearchable) {
-  websiteConfig['themeConfig']['algolia'] = algoliaConfig;
+  (websiteConfig.themeConfig as Preset.ThemeConfig).algolia = algoliaConfig;
 }
 
 module.exports = websiteConfig;
