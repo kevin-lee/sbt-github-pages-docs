@@ -262,27 +262,100 @@ gitHubPagesPublishCommitMessage := s"New stuff in my awesome website!!!"
 ```
 
 ### Publish Force Push
-| Name                           | Value Type | Default                                                                               |
-| ------------------------------ | ---------- | ------------------------------------------------------------------------------------- |
-| `gitHubPagesPublishForcePush`  | `Boolean`  | ENV VAR `GITHUB_PAGES_PUBLISH_FORCE_PUSH` or false |
+| Name                           | Value Type | Default                                                   |
+| ------------------------------ | ---------- | --------------------------------------------------------- |
+| `gitHubPagesPublishForcePush`  | `Boolean`  | ENV VAR `GITHUB_PAGES_PUBLISH_FORCE_PUSH` or `false`      |
 
-The commit message when publish to GitHub Pages. 
+Whether to force push to the GitHub Pages branch when publish to GitHub Pages.
 
-First, it tries to get the value from the environment variable `GITHUB_PAGES_PUBLISH_FORCE_PUSH`. 
-If not found, the default value is false
+First, it tries to get the value from the environment variable `GITHUB_PAGES_PUBLISH_FORCE_PUSH`.
+If the value is `true` (case-insensitive) or `1`, it is `true`. Otherwise, it is `false`.
 
 Default:
 ```scala
-gitHubPagesPublishCommitMessage :=
-  sys.env.getOrElse(
-    "GITHUB_PAGES_PUBLISH_FORCE_PUSH",
-    false
-  )
+gitHubPagesPublishForcePush := {
+  val forcePushStr = sys.env.getOrElse("GITHUB_PAGES_PUBLISH_FORCE_PUSH", "")
+  forcePushStr == "1" || forcePushStr.equalsIgnoreCase("true")
+}
 ```
 
 e.g.) If you want to, you can enable force push.
 ```scala
 gitHubPagesPublishForcePush := true
+```
+
+e.g.) Or you can enable it with the environment variable.
+```shell
+export GITHUB_PAGES_PUBLISH_FORCE_PUSH=true
+```
+
+### Publish Tree Batch Max Entries
+| Name                                    | Value Type | Default |
+| --------------------------------------- | ---------- | ------- |
+| `gitHubPagesPublishTreeBatchMaxEntries` | `Int`      | `500`   |
+
+:::info
+Available since `0.22.0`
+:::
+
+The max number of files in one GitHub API request to create the Git tree when publish to GitHub Pages.
+
+`publishToGitHubPages` builds the Git tree incrementally. It sends the files in batches, with one "Create a tree" request for each batch. If one request is too large, GitHub fails with `422` (request timed out). So when your site has many files, the batches prevent this failure.
+- The first batch has no `base_tree`, so the new tree replaces the whole content of the GitHub Pages branch. The files that you removed from your site are removed from the GitHub Pages branch too.
+- Each later batch uses the tree from the batch before it as its `base_tree`.
+- The commit uses the last tree.
+
+e.g.) If GitHub still says the request timed out, set a smaller value.
+```scala
+gitHubPagesPublishTreeBatchMaxEntries := 200
+```
+
+### Publish Tree Batch Max Bytes
+| Name                                  | Value Type | Default             |
+| ------------------------------------- | ---------- | ------------------- |
+| `gitHubPagesPublishTreeBatchMaxBytes` | `Int`      | `1048576` (1 MiB)   |
+
+:::info
+Available since `0.22.0`
+:::
+
+The max size in bytes of the JSON body of one GitHub API request to create the Git tree when publish to GitHub Pages. A file that does not fit in this size is sent alone in its own request.
+
+This setting and [`gitHubPagesPublishTreeBatchMaxEntries`](#publish-tree-batch-max-entries) both limit the size of one batch. A batch ends when it reaches either of the two limits.
+
+e.g.) If GitHub still says the request timed out, set a smaller value.
+```scala
+gitHubPagesPublishTreeBatchMaxBytes := 512 * 1024
+```
+
+### Publish Request Timeout
+| Name                               | Value Type       | Default      |
+| ---------------------------------- | ---------------- | ------------ |
+| `gitHubPagesPublishRequestTimeout` | `FiniteDuration` | `45 seconds` |
+
+The request timeout of the HTTP client when publish to GitHub Pages. The default value is the default request timeout of the http4s client (`45 seconds`).
+
+e.g.) If your site is large and publish takes a long time, set a longer timeout.
+```scala
+gitHubPagesPublishRequestTimeout := 3.minutes
+```
+
+:::note
+`sbt-github-pages` makes `3.minutes` available in `build.sbt` with both sbt 1 and sbt 2. No extra import is necessary.
+:::
+
+### Use GitHub Token for GitHub Pages Branch Creation
+| Name                                                    | Value Type | Default |
+| ------------------------------------------------------- | ---------- | ------- |
+| `gitHubPagesUseGithubTokenForGitHubPagesBranchCreation` | `Boolean`  | `true`  |
+
+Whether to use the GitHub token when `gitHubPagesCreateGitHubPagesBranchIfNotExist` creates the GitHub Pages branch.
+
+If it is `true`, the task requires the environment variable `GITHUB_TOKEN`. If `GITHUB_TOKEN` is not set, the task fails and does not create the GitHub Pages branch.
+
+e.g.) If you run the task locally and your `gh` (GitHub CLI) is already authenticated, set it to `false`. Then the task does not check `GITHUB_TOKEN`.
+```scala
+gitHubPagesUseGithubTokenForGitHubPagesBranchCreation := false
 ```
 
 ## Use GitHub Enterprise
@@ -294,6 +367,10 @@ To set these up, get the right values from your company.
 * `gitHubPagesGitHubAuthorizeUrl`
 * `gitHubPagesGitHubAccessTokenUrl`
 * `gitHubPagesGitHubHeaders`
+
+:::note
+Since `0.22.0`, `publishToGitHubPages` uses `gitHubPagesGitHubBaseUrl` and `gitHubPagesGitHubHeaders` also when it checks the GitHub Pages branch. In older versions, the branch check always called `https://api.github.com/`, so with GitHub Enterprise, `publishToGitHubPages` reported that the GitHub Pages branch did not exist.
+:::
 
 ### GitHub Enterprise - Base URL
 | Name                       | Value Type | Default                                                    |
