@@ -49,8 +49,10 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sbt clean \
-            docusaurGenerateAlgoliaConfigFile \
-            docusaurGenerateGoogleAnalyticsConfigFile \
-            docusaurInstall \
-            docusaurCleanBuild \
-            docusaurBuild
+            docs/clean \
+            docs/mdoc \
+            docs/docusaurGenerateAlgoliaConfigFile \
+            docs/docusaurGenerateGoogleAnalyticsConfigFile \
+            docs/docusaurInstall \
+            docs/docusaurCleanBuild \
+            docs/docusaurBuild

@@ -23,7 +23,7 @@ Root ─┬─ project
 In the `project/plugins.sbt`
 
 ```sbt
-addSbtPlugin("io.kevinlee" % "sbt-github-pages" % "0.20.0")
+addSbtPlugin("io.kevinlee" % "sbt-github-pages" % "@VERSION@")
 ```
 
 
