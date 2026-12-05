@@ -21,6 +21,17 @@ In the `project/plugins.sbt`, add the following line,
 addSbtPlugin("io.kevinlee" % "sbt-github-pages" % "@VERSION@")
 ```
 
+### sbt 1 and sbt 2
+
+Since `0.20.0`, `sbt-github-pages` supports both sbt 1 and sbt 2.
+
+| sbt version   | Artifact                                |
+|---------------|-----------------------------------------|
+| sbt `1.11.2`+ | `io.kevinlee:sbt-github-pages_2.12_1.0` |
+| sbt `2.0.1`+  | `io.kevinlee:sbt-github-pages_sbt2_3`   |
+
+The same `addSbtPlugin` line works with both. sbt selects the correct artifact for your sbt version.
+
 In your `build.sbt`,
 ```scala
 lazy val root = (project in file("."))
