@@ -1,12 +1,16 @@
 import {themes as prismThemes} from 'prism-react-renderer';
 import type * as Preset from '@docusaurus/preset-classic';
 import releaseNotesPlugin from './plugins/release-notes';
+import type {LatestVersion} from './src/types/commonTypes';
+import LatestVersionImported from './latestVersion.json';
 
 const algoliaConfig = require('./algolia.config.json');
 const googleAnalyticsConfig = require('./google-analytics.config.json');
 
 const lightCodeTheme = prismThemes.nightOwlLight;
 const darkCodeTheme = prismThemes.nightOwl;
+
+const latestVersionFound = LatestVersionImported as LatestVersion;
 
 const isEmptyObject = (obj: object) => Object.keys(obj).length === 0;
 
@@ -48,6 +52,11 @@ const websiteConfig = {
           to: '/release-notes',
           label: 'Release Notes',
           position: 'right',
+        },
+        {
+          type: 'docsVersionDropdown',
+          position: 'right',
+          dropdownActiveClassDisabled: true,
         },
         {
           label: 'GitHub',
@@ -96,6 +105,12 @@ const websiteConfig = {
         docs: {
           path: '../generated-docs/docs/',
           sidebarPath: require.resolve('./sidebars.js'),
+          lastVersion: 'current',
+          versions: {
+            current: {
+              label: `v${latestVersionFound.version}`,
+            },
+          },
           // Please change this to your repo.
           // editUrl:
           //   'https://github.com/Kevin-Lee/sbt-github-pages/edit/main/website/',
