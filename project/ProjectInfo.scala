@@ -36,6 +36,66 @@ object ProjectInfo {
       }
     }
 
+    def getTheLatestTaggedVersion(logger: => String => Unit): String = {
+      val (ghVersionExit, ghVersionOut, ghVersionErr) = CmdRun.runAndCapture(Seq("gh", "--version"))
+      if (ghVersionExit != 0)
+        CmdRun.fail(
+          "getTheLatestTaggedVersion",
+          "gh --version",
+          Seq("gh", "--version"),
+          ghVersionOut,
+          ghVersionErr,
+        )(logger)
+
+      val (ghAuthExit, ghAuthOut, ghAuthErr) =
+        CmdRun.runAndCapture(Seq("gh", "auth", "status", "-h", "github.com"))
+      if (ghAuthExit != 0)
+        CmdRun.fail(
+          "getTheLatestTaggedVersion",
+          "gh auth status",
+          Seq("gh", "auth", "status", "-h", "github.com"),
+          ghAuthOut,
+          ghAuthErr,
+        )(logger)
+
+      val repo = s"${props.GitHubUsername}/${props.CodeRepoName}"
+
+      val tagNameCmd =
+        Seq("gh", "release", "view", "-R", repo, "--json", "tagName", "-q", ".tagName")
+
+      val (tagExit, tagOut, tagErr) = CmdRun.runAndCapture(tagNameCmd)
+      if (tagExit != 0)
+        CmdRun.fail("getTheLatestTaggedVersion", "gh release view", tagNameCmd, tagOut, tagErr)(logger)
+
+      val tagName = tagOut.trim
+      if (tagName.isEmpty)
+        CmdRun.fail(
+          "getTheLatestTaggedVersion",
+          "gh release view (empty tagName)",
+          tagNameCmd,
+          tagOut,
+          tagErr,
+        )(logger)
+
+      if (!tagName.startsWith("v")) {
+        logger(s">> [getTheLatestTaggedVersion] Expected tagName to start with 'v' but got: $tagName".red)
+        throw new MessageOnlyException(s"Expected tagName to start with 'v' but got: $tagName")
+      }
+
+      val versionWithoutV = tagName.stripPrefix("v")
+      SemVer.parse(versionWithoutV) match {
+        case Right(v) => v.render
+        case Left(parseError) =>
+          logger(s">> [getTheLatestTaggedVersion] Invalid SemVer from tagName ($tagName): ${parseError.toString}".red)
+          throw new MessageOnlyException(s"Invalid SemVer from tagName ($tagName): ${parseError.toString}")
+      }
+    }
+
+    def createMdocVariables(latestVersion: String): Map[String, String] =
+      Map(
+        "VERSION" -> latestVersion
+      )
+
     def writeReleases(websiteDir: File)(implicit logger: Logger): Unit = {
       val (ghVersionExit, ghVersionOut, ghVersionErr) = CmdRun.runAndCapture(Seq("gh", "--version"))
       if (ghVersionExit != 0)

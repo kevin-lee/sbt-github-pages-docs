@@ -48,11 +48,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           sbt \
-            gitHubPagesCreateGitHubPagesBranchIfNotExist \
+            docs/gitHubPagesCreateGitHubPagesBranchIfNotExist \
             clean \
-            docusaurGenerateAlgoliaConfigFile \
-            docusaurGenerateGoogleAnalyticsConfigFile \
-            docusaurInstall \
-            docusaurCleanBuild \
-            docusaurBuild \
-            publishToGitHubPages
+            docs/clean \
+            docs/mdoc \
+            docs/docusaurGenerateAlgoliaConfigFile \
+            docs/docusaurGenerateGoogleAnalyticsConfigFile \
+            docs/docusaurInstall \
+            docs/docusaurCleanBuild \
+            docs/docusaurBuild \
+            docs/publishToGitHubPages

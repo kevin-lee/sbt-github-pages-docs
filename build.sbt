@@ -25,8 +25,8 @@ ThisBuild / scmInfo := ScmInfo(
 
 ThisBuild / startYear := 2020.some
 
-lazy val root = (project in file("."))
-  .enablePlugins(DocusaurPlugin)
+lazy val docs = (project in file("docs-gen-tmp/docs"))
+  .enablePlugins(MdocPlugin, DocusaurPlugin)
   .settings(
     name        := props.ProjectName,
     description := "Doc site for sbt plugin to publish GitHub Pages",
@@ -36,6 +36,16 @@ lazy val root = (project in file("."))
     /* } Publish */
 
     /* Docs { */
+    mdocIn      := file("docs"),
+    mdocOut     := file("generated-docs/docs"),
+    cleanFiles  += file("generated-docs/docs"),
+    mdocVariables := {
+      val logger        = sLog.value
+      val latestVersion = docsTools.getTheLatestTaggedVersion(logger.error(_))
+      logger.info(s">> The latest version of ${props.CodeRepoName.blue} is ${latestVersion.green}.")
+      docsTools.createMdocVariables(latestVersion)
+    },
+
     docusaurDir      := (ThisBuild / baseDirectory).value / "website",
     docusaurBuildDir := docusaurDir.value / "build",
 
@@ -57,5 +67,5 @@ lazy val root = (project in file("."))
     },
     docusaurBuild := docusaurBuild.dependsOn(docsWriteReleases).value,
     /* } Docs */
-
   )
+  .settings(noPublish)
