@@ -11,6 +11,7 @@
 /package-lock.json
 
 /releases.json
+/latestVersion.json
 
 # Misc
 .DS_Store

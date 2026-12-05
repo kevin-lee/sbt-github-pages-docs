@@ -91,6 +91,20 @@ object ProjectInfo {
       }
     }
 
+    def writeLatestVersion(websiteDir: File, latestVersion: String)(implicit logger: Logger): Unit = {
+      val latestVersionFile = websiteDir / "latestVersion.json"
+      val latestVersionJson = raw"""{"version":"$latestVersion"}"""
+
+      val websiteDirRelativePath =
+        s"${latestVersionFile.getParentFile.getParentFile.getName.cyan}/${latestVersionFile.getParentFile.getName.yellow}"
+      logger.info(
+        s""">> Writing ${"the latest version".blue} to $websiteDirRelativePath/${latestVersionFile.getName.green}.
+           |>> Content: ${latestVersionJson.blue}
+           |""".stripMargin
+      )
+      IO.write(latestVersionFile, latestVersionJson)
+    }
+
     def createMdocVariables(latestVersion: String): Map[String, String] =
       Map(
         "VERSION" -> latestVersion

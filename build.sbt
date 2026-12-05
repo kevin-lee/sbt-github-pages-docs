@@ -45,6 +45,12 @@ lazy val docs = (project in file("docs-gen-tmp/docs"))
       logger.info(s">> The latest version of ${props.CodeRepoName.blue} is ${latestVersion.green}.")
       docsTools.createMdocVariables(latestVersion)
     },
+    mdoc := {
+      implicit val logger: Logger = sLog.value
+      /* mdoc runs before the Docusaurus build, and the docs label needs website/latestVersion.json. */
+      docsTools.writeLatestVersion(docusaurDir.value, mdocVariables.value("VERSION"))
+      mdoc.evaluated
+    },
 
     docusaurDir      := (ThisBuild / baseDirectory).value / "website",
     docusaurBuildDir := docusaurDir.value / "build",
