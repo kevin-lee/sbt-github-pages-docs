@@ -168,7 +168,7 @@ object ProjectInfo {
               List.empty
           }
         }
-        .sortBy(_._1)(Ordering[SemVer].reverse)
+        .sortBy(_._1)(using Ordering[SemVer].reverse)
         .map(_._2)
 
       val releasesFile = websiteDir / "releases.json"
@@ -200,7 +200,7 @@ object ProjectInfo {
 
     val Org = "io.kevinlee"
 
-    val ProjectScalaVersion       = "2.12.20"
+    val ProjectScalaVersion       = "3.10.1"
 
     val GitHubUsername = gitHubRepo.fold("kevin-lee")(_.orgToString)
     val ProjectName    = gitHubRepo.fold("sbt-github-pages-docs")(_.nameToString)

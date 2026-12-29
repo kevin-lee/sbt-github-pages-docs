@@ -13,7 +13,7 @@ jobs:
     strategy:
       matrix:
         scala:
-          - { version: "2.13.10", binary-version: "2.13", java-version: "11", java-distribution: "temurin" }
+          - { version: "3.10.1", binary-version: "3", java-version: "21", java-distribution: "temurin" }
         node:
           - { version: "24.12.0" }
 
@@ -48,7 +48,7 @@ jobs:
           GA_ANONYMIZE_IP: ${{ secrets.GA_ANONYMIZE_IP }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          sbt clean \
+          sbt --server clean \
             docs/clean \
             docs/mdoc \
             docs/docusaurGenerateAlgoliaConfigFile \

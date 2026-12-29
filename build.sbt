@@ -12,14 +12,14 @@ ThisBuild / developers   := List(
     props.GitHubUsername,
     "Kevin Lee",
     "kevin.code@kevinlee.io",
-    url(s"https://github.com/${props.GitHubUsername}")
+    uri(s"https://github.com/${props.GitHubUsername}")
   )
 )
 
-ThisBuild / homepage := url(s"https://github.com/${props.GitHubUsername}/${props.ProjectName}").some
+ThisBuild / homepage := uri(s"https://github.com/${props.GitHubUsername}/${props.ProjectName}").some
 
 ThisBuild / scmInfo := ScmInfo(
-  url(s"https://github.com/${props.GitHubUsername}/${props.ProjectName}"),
+  uri(s"https://github.com/${props.GitHubUsername}/${props.ProjectName}"),
   s"git@github.com:${props.GitHubUsername}/${props.ProjectName}.git",
 ).some
 
@@ -32,7 +32,7 @@ lazy val docs = (project in file("docs-gen-tmp/docs"))
     description := "Doc site for sbt plugin to publish GitHub Pages",
 
     /* Publish { */
-    licenses          := List("MIT" -> url("http://opensource.org/licenses/MIT")),
+    licenses          := List("MIT" -> uri("http://opensource.org/licenses/MIT")),
     /* } Publish */
 
     /* Docs { */
@@ -55,7 +55,8 @@ lazy val docs = (project in file("docs-gen-tmp/docs"))
     docusaurDir      := (ThisBuild / baseDirectory).value / "website",
     docusaurBuildDir := docusaurDir.value / "build",
 
-    docsWriteReleases := {
+    /* sbt 2 caches task results by default, and a cached run does not write website/releases.json. */
+    docsWriteReleases := Def.uncached {
       implicit val logger: Logger = streams.value.log
       val websiteDir = docusaurDir.value
       val envVarCi   = sys.env.get("CI")
